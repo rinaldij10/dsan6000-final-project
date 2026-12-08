@@ -9,6 +9,10 @@ wheels/
 # Virtual environments
 .venv
 
+#quarto
+/.quarto/
+**/*.quarto_ipynb
+
 # Just in case
 *.tgz
 spark-*

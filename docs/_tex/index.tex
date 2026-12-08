@@ -1,0 +1,492 @@
+% Options for packages loaded elsewhere
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\PassOptionsToPackage{dvipsnames,svgnames,x11names}{xcolor}
+%
+\documentclass[
+  letterpaper,
+  DIV=11,
+  numbers=noendperiod]{scrartcl}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+% Make \paragraph and \subparagraph free-standing
+\makeatletter
+\ifx\paragraph\undefined\else
+  \let\oldparagraph\paragraph
+  \renewcommand{\paragraph}{
+    \@ifstar
+      \xxxParagraphStar
+      \xxxParagraphNoStar
+  }
+  \newcommand{\xxxParagraphStar}[1]{\oldparagraph*{#1}\mbox{}}
+  \newcommand{\xxxParagraphNoStar}[1]{\oldparagraph{#1}\mbox{}}
+\fi
+\ifx\subparagraph\undefined\else
+  \let\oldsubparagraph\subparagraph
+  \renewcommand{\subparagraph}{
+    \@ifstar
+      \xxxSubParagraphStar
+      \xxxSubParagraphNoStar
+  }
+  \newcommand{\xxxSubParagraphStar}[1]{\oldsubparagraph*{#1}\mbox{}}
+  \newcommand{\xxxSubParagraphNoStar}[1]{\oldsubparagraph{#1}\mbox{}}
+\fi
+\makeatother
+
+
+\usepackage{longtable,booktabs,array}
+\newcounter{none} % for unnumbered tables
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+
+
+
+
+
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+
+
+ 
+
+
+\KOMAoption{captions}{tableheading}
+\makeatletter
+\@ifpackageloaded{caption}{}{\usepackage{caption}}
+\AtBeginDocument{%
+\ifdefined\contentsname
+  \renewcommand*\contentsname{Table of contents}
+\else
+  \newcommand\contentsname{Table of contents}
+\fi
+\ifdefined\listfigurename
+  \renewcommand*\listfigurename{List of Figures}
+\else
+  \newcommand\listfigurename{List of Figures}
+\fi
+\ifdefined\listtablename
+  \renewcommand*\listtablename{List of Tables}
+\else
+  \newcommand\listtablename{List of Tables}
+\fi
+\ifdefined\figurename
+  \renewcommand*\figurename{Figure}
+\else
+  \newcommand\figurename{Figure}
+\fi
+\ifdefined\tablename
+  \renewcommand*\tablename{Table}
+\else
+  \newcommand\tablename{Table}
+\fi
+}
+\@ifpackageloaded{float}{}{\usepackage{float}}
+\floatstyle{ruled}
+\@ifundefined{c@chapter}{\newfloat{codelisting}{h}{lop}}{\newfloat{codelisting}{h}{lop}[chapter]}
+\floatname{codelisting}{Listing}
+\newcommand*\listoflistings{\listof{codelisting}{List of Listings}}
+\makeatother
+\makeatletter
+\makeatother
+\makeatletter
+\@ifpackageloaded{caption}{}{\usepackage{caption}}
+\@ifpackageloaded{subcaption}{}{\usepackage{subcaption}}
+\makeatother
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+% fallback for those not using the hyperref driver hyperxmp:
+\makeatletter
+\@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
+\makeatother
+\hypersetup{
+  pdftitle={A Case Study in Predicting Patients with Lung Conditions},
+  pdfauthor={Jordan Rinaldi},
+  colorlinks=true,
+  linkcolor={blue},
+  filecolor={Maroon},
+  citecolor={Blue},
+  urlcolor={Blue},
+  pdfcreator={LaTeX via pandoc}}
+
+
+\title{A Case Study in Predicting Patients with Lung Conditions}
+\author{Jordan Rinaldi}
+\date{2026-12-10}
+\begin{document}
+\maketitle
+\begin{abstract}
+We ran a small-scale case study to determine whether hospitals can use
+binary classification to predict which patients have lung conditions. We
+set up an Apache Spark pipeline that can be easily scaled to massive
+quantities of FHIR scale patient data, and combined it with
+synthetically generated patient data, augmented by nitrogen dioxide
+readings in the local metropolitan area, and we were able to produce
+predictions that exceeded that of random chance, while still allowing
+for this pipeline to be run on a big data scale.
+\end{abstract}
+
+
+\subsection{Introduction}\label{introduction}
+
+Healthcare data are incredibly difficult to procure, with the goal of
+performing predictive modeling. All data must be anonymized to maintain
+privacy of the patients and individuals present in the data. Moreover,
+generating a realistic amount of data for a hospital or healthcare
+company is an astronomically tall task, simply due to the sheer scale of
+the industry in the United States. Therefore, it becomes a real
+challenge for hospitals and other businesses in the health service
+industry to utilize data science to make better financial and
+health-related decisions on behalf of their patients, their employees,
+and their bottom line.
+
+For hospitals, data science can help with resource allocation to
+minimize costs for the hospitals, and to maximize success in terms of
+diagnosing and treating their patients. Spending is already a massive
+issue for hospitals, as they are notoriously understaffed and
+overworked. As of 2024, hospital spending in the US was expected to grow
+by at least 5\% each year for the next 10 years, with physician and
+clinical services spending hovering around the same number as well.
+Hospitals need a way to optimize resources to serve their ever-changing
+patient landscape.
+
+The area this case study attempts to understand is diagnosing patients.
+According to a 2013 study, costs of diagnostic testing account for over
+10\% of healthcare costs, and wasted diagnostic imaging accounts for
+billions of dollars annually. Both numbers have likely been growing each
+year since then as well. Hospitals spend a fortune staffing and
+acquiring equipment for patients with all types of conditions, and if
+they could better determine if a particular diagnostic test or treatment
+plan is well-suited to a given patient, this can be mutually beneficial
+in the long run, both for the hospital and for its patients.
+
+Our approach is a small-scale case study to determine the viability of
+available data to predict when a patient ought to be treated for a lung
+condition. We attempt to generate a classification machine learning
+problem that can be scaled for massive healthcare datasets. It utilizes
+a sample of synthetically-generated, anonymized healthcare data from the
+greater Los Angeles (LA) area, including patient demographic information
+and hospital visit frequency information, mirrored with a supplementary
+dataset containing daily nitrogen dioxide (NO2) readings in the various
+LA zip codes.
+
+\subsection{Data and Methods}\label{data-and-methods}
+
+\subsubsection{About the Data}\label{about-the-data}
+
+As indicated, we have two main datasets, both being at a far smaller
+scale than would be required to generate a high-confidence
+classification machine learning model.
+
+The first dataset is a sample of synthetically-generated healthcare
+records. The dataset is generated according to the Observational Medical
+Outcomes Partnership (OCOM) Common Data Model (CDM). This is an open
+community data standard that attempts to develop a standard structure
+and content for observational data. More specifically, it uses the Fast
+Healthcare Interoperability Resources (FHIR) Specification, which is
+often utilized by hospitals to allow for the fast exchange of healthcare
+information. The data are split into many ndjson files, partitioned by
+the type of encounter. For example, there is an entire file for medical
+requests, a file for diagnoses, a file for procedures, etc. There is an
+encounters file that is the master table for all of these more specific
+tables. Finally, there is a table specifically for patient information.
+This file will be our most utilized table, as our analysis and
+predictions will be on the level of an individual patient.
+
+The data are arranged in JSON format, so a great deal of effort was put
+into analyzing all of the individual tables and their nested attributes
+to determine what features would be useful in our study. The condition
+that the patient has is clearly the most important, as that will be our
+response variable. We also wanted to apply to our model the frequency of
+which a patient has a medication request submitted, since that may be
+directly correlated to the condition a patient has. We extracted some
+demographic information on each patient, such as their age and gender.
+Finally, we parsed their location, including zip code and
+latitude/longitude, to supplement our second dataset.
+
+The second dataset, which provides the key feature for our
+classification models, is the result of a 2021 study in the Los Angeles
+metropolitan area. It looked at daily nitrogen oxide (NO2) readings by
+zip code in the LA area. According to the Environmental Protection
+Agency (EPA), NO2 can linger in the air, can have adverse respiratory
+health effects when inhaled. For example, it can aggravate respiratory
+conditions, such as asthma, leading to coughing and other symptoms. It
+can also cause asthma or make someone more susceptible to developing
+respiratory conditions, when consumed in high quantities over an
+extended period of time. Since the subset of patients we have in the
+FHIR dataset is also located in the LA metropolitan area, this is an
+ideal dataset to support our classification models.
+
+\subsubsection{Environment Setup}\label{environment-setup}
+
+This case study will make use of Apache Spark, more specifically the
+PySpark module in Python. Since we want to prove that the findings of
+our study can be generalized to very large hospital datasets, we wanted
+to design our environment to be able to scale easily, and Spark provides
+the flexibility to do so. All of our analysis takes place on a remote
+AWS EC2 instance. We attach 3 worker nodes for additional processing
+power, but this number is entirely flexible as the underlying data
+scales. For the scale of our dataset, no worker nodes would be required,
+as a standard computer would be able to store everything in memory and
+perform all operations locally. Nevertheless, our current setup allows
+for the connection of worker nodes, so we take advantage of their
+utility in this study.
+
+We are using PySpark version 4.3.0, which contains all of the
+functionality we need. It has the ability to create Spark DataFrames,
+which allow for lazy execution of data extractions and transformations.
+It also has data cleaning capabilities, including much of the data
+cleaning functions, such as normalization and encoding of categorical
+features. Finally, it has machine learning functions that we can utilize
+for binary classification of the condition of synthetically generated
+hospital patients. It allows for the creation of entire machine learning
+pipelines that can be lazily executed and repeated as more data is
+ingested (both patient data and NO2 data).
+
+\subsubsection{Exploratory Data
+analysis}\label{exploratory-data-analysis}
+
+To begin, we looked at the patient information to determine if the data
+are well-suited for prediction. Out of the 100 patients, there is a
+near-perfect split between male and female, with the ratio being 55-54.
+While this will not necessarily be the case for larger datasets, this
+increases the confidence that this can be used as an unbiased parameter
+in our models.
+
+We looked at the volume of procedures across the sample of patients.
+This is useful for us to determine if the timeline of our NO2 data is
+aligned with when patients were getting records in our synthetic FHIR
+database. As shown in the below figure, rates have spiked in the
+previous decade, and are still quite high in 2021, confirming that
+patient diagnoses and procedures were at a peak around 2021, when the
+NO2 recordings were from.
+
+Additionally, we looked at annual counts of medical requests, which is
+perhaps a better indicator of patient activity in our sampled hospital.
+This line plot appears to peak around 2021, with steady growth in our
+109 patients.
+
+We also looked at the NO2 readings, to determine if there were any
+anomalies, missing data, or if there was too much consistency in the
+readings across location. However, looking at the below plot, there
+appears to be enough variability between the locations that would
+hopefully allow for NO2 readings to be an influential feature in our
+models. For example, some of the peaks occur at over 50 ppb, while other
+values hover between 15 and 25 consistently.
+
+\subsubsection{Data Cleaning and Model
+Fitting}\label{data-cleaning-and-model-fitting}
+
+We decided to train two classification models. The first is a random
+forest model, which was chosen because it is normally high-performing
+``out-of-the-box'', and it is good against overfitting, both of which
+were concerns given the low volume of data we have to train it on. The
+second model is a logistic regression model, which is often the default
+model of choice for binary classification, so it will provide a good
+baseline for whether the data are viable for this machine learning
+approach in order to predict patients with lung conditions.
+
+There is some data cleaning that must first be addressed before we can
+train the models. First, we extracted the features from the various JSON
+files, such as latitude/longitude, patient zip code, and city. We also
+performed a similar extraction of our response variable from the
+``Conditions'' JSON file and joined on the unique ID for each patient.
+In order to join the NO2 data onto the patient data, we had to determine
+which location most closely matched each patient. The NO2 data is
+divided by zip code, with a daily max for each location. Therefore, we
+took the average of all values to get a single value for each zip code
+across the observed year (2021). If a patient had an address with a zip
+code that matched one from the NO2 data, that patient was given that
+location's NO2 value. Otherwise, we calculated the Euclidean distance
+from each patient to each location in the supplementary data. The
+location that was the shortest distance was chosen. If the closest
+location was at least 25 km away, we determined that this patient was
+unfit for our training dataset, and we removed that observation from our
+data. After performing this calculation, we were left with just 100
+patients. Finally, we had to address the ratio in our response variable.
+Originally, we were just going to look at patients with bronchitis.
+However, this made up a small percentage of the data, to the point where
+our model results would become unreliable, and would predict a uniform
+``no bronchitis'' for all test observations. Therefore, we absorbed
+other terms related to lung conditions, such as asthma, lung, and
+respiratory. After fixing our binary indicator to include diagnoses that
+included those terms as well, we were left with 45\% of patients having
+a lung-related condition, and 55\% without.
+
+After cleaning the data, we split the data into training and test sets
+at an 80/20 split, using the seed 6000 for repeatability. We indexed and
+one-hot encoded our categorical features, which is optimal for this
+approach, especially using Apache Spark, as it will scale well when the
+data are much larger in scale. For the logistic regression, we also used
+a standard scaler to normalize and standardize the numeric features.
+Both models were trained using standard hyperparameters, without any
+tuning. The reason for this was because it was determined that the size
+of the data is small enough that we do not want to overfit the models.
+Moreover, when this is in production at a larger scale, this is not
+something that can be constantly re-run and hyperparameter tuned. We
+have two binary classification machine learning models, trained on the
+exact same training and test datasets.
+
+\subsection{Results}\label{results}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 20\tabcolsep) * \real{0.0909}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 20\tabcolsep) * \real{0.0909}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 20\tabcolsep) * \real{0.0909}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 20\tabcolsep) * \real{0.0909}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 20\tabcolsep) * \real{0.0909}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 20\tabcolsep) * \real{0.0909}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 20\tabcolsep) * \real{0.0909}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 20\tabcolsep) * \real{0.0909}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 20\tabcolsep) * \real{0.0909}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 20\tabcolsep) * \real{0.0909}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 20\tabcolsep) * \real{0.0909}}@{}}
+\caption{Summary statistics for the primary data
+sets.}\label{tbl-data}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Model
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+TP
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+TN
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+FP
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+FN
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Accuracy
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Precision
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Recall
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Specificity
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+F1
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+AUC ROC
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Model
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+TP
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+TN
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+FP
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+FN
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Accuracy
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Precision
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Recall
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Specificity
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+F1
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+AUC ROC
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Random Forest & 4 & 10 & 5 & 4 & 0.61 & 0.44 & 0.5 & 0.67 & 0.47 &
+0.67 \\
+Logistic Regression & 3 & 13 & 2 & 5 & 0.7 & 0.6 & 0.38 & 0.87 & 0.46 &
+0.55 \\
+\end{longtable}
+
+While the metrics are not to be judged too heavily due to the fact that
+the test set is only 23 patients, we are able to draw some key
+conclusions. First, both models achieve greater than 60\% accuracy,
+indicating that even with such a small sample size, this case study
+approach proves that a machine learning model is better than random
+chance. Next, we can interpret from the confusion matrix that both
+models are stronger when it comes to positively identifying patients
+without a lung condition, as compared to patients with a lung condition.
+However, this could be due to sample size bias in the test set, as this
+random seed had more of the control group in the test set than the
+average distribution across the entire sample dataset.
+
+\subsection{Future Work / Next Steps}\label{future-work-next-steps}
+
+\subsection{Data and Code
+Availability}\label{data-and-code-availability}
+
+All code and data are available at the project's
+\href{https://github.com/rinaldij10/dsan6000-final-project}{GitHub
+repository}
+
+\subsection*{References}\label{references}
+\addcontentsline{toc}{subsection}{References}
+
+\protect\phantomsection\label{refs}
+
+
+
+
+\end{document}

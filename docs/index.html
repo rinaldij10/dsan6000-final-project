@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Jordan Rinaldi">
+<meta name="dcterms.date" content="2026-12-10">
+
+<title>A Case Study in Predicting Patients with Lung Conditions</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-390239eee10edaa13c3ff9b446e457c7.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<style>
+
+      .quarto-title-block .quarto-title-banner h1,
+      .quarto-title-block .quarto-title-banner h2,
+      .quarto-title-block .quarto-title-banner h3,
+      .quarto-title-block .quarto-title-banner h4,
+      .quarto-title-block .quarto-title-banner h5,
+      .quarto-title-block .quarto-title-banner h6
+      {
+        color: white;
+      }
+
+      .quarto-title-block .quarto-title-banner {
+        color: white;
+background: #041e42;
+      }
+</style>
+
+
+<link rel="stylesheet" href="style.css">
+<meta name="citation_title" content="A Case Study in Predicting Patients with Lung Conditions">
+<meta name="citation_abstract" content="We ran a small-scale case study to determine whether hospitals can use binary classification to predict which patients have lung conditions. We set up an Apache Spark pipeline that can be easily scaled to massive quantities of FHIR scale patient data, and combined it with synthetically generated patient data, augmented by nitrogen dioxide readings in the local metropolitan area, and we were able to produce predictions that exceeded that of random chance, while still allowing for this pipeline to be run on a big data scale.
+">
+<meta name="citation_author" content="Jordan Rinaldi">
+<meta name="citation_publication_date" content="2026-12-10">
+<meta name="citation_cover_date" content="2026-12-10">
+<meta name="citation_year" content="2026">
+<meta name="citation_online_date" content="2026-12-10">
+<meta name="citation_language" content="en">
+</head>
+
+<body class="quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<header id="title-block-header" class="quarto-title-block default toc-left page-columns page-full">
+  <div class="quarto-title-banner page-columns page-full">
+    <div class="quarto-title column-body">
+      <h1 class="title">A Case Study in Predicting Patients with Lung Conditions</h1>
+          </div>
+
+    
+    <div class="quarto-title-meta-container">
+      <div class="quarto-title-meta-column-start">
+            <div class="quarto-title-meta-author">
+          <div class="quarto-title-meta-heading">Author</div>
+          <div class="quarto-title-meta-heading">Affiliation</div>
+          
+                <div class="quarto-title-meta-contents">
+            <p class="author">Jordan Rinaldi </p>
+          </div>
+                <div class="quarto-title-meta-contents">
+                    <p class="affiliation">
+                        Georgetown University
+                      </p>
+                  </div>
+                    </div>
+        
+        <div class="quarto-title-meta">
+
+                      
+                <div>
+            <div class="quarto-title-meta-heading">Published</div>
+            <div class="quarto-title-meta-contents">
+              <p class="date">December 10, 2026</p>
+            </div>
+          </div>
+          
+                
+              </div>
+      </div>
+      <div class="quarto-title-meta-column-end quarto-other-formats-target">
+      <div class="quarto-alternate-formats"><div class="quarto-title-meta-heading">Other Formats</div><div class="quarto-title-meta-contents"><p><a href="index.pdf"><i class="bi bi-file-pdf"></i>PDF</a></p></div></div></div>
+    </div>
+
+    <div>
+      <div class="abstract">
+        <div class="block-title">Abstract</div>
+        <p>We ran a small-scale case study to determine whether hospitals can use binary classification to predict which patients have lung conditions. We set up an Apache Spark pipeline that can be easily scaled to massive quantities of FHIR scale patient data, and combined it with synthetically generated patient data, augmented by nitrogen dioxide readings in the local metropolitan area, and we were able to produce predictions that exceeded that of random chance, while still allowing for this pipeline to be run on a big data scale.</p>
+      </div>
+    </div>
+
+
+    <div class="quarto-other-links-text-target">
+    <div class="quarto-code-links"><div class="quarto-title-meta-heading">Code Links</div><div class="quarto-title-meta-contents"><span style="padding-right: 0.5em;"><a href="https://github.com/rinaldij10/dsan6000-final-project/" target="_blank"><i class="bi bi-github"></i>GitHub Repo</a>,</span><span><a href="https://github.com/rinaldij10/dsan6000-final-project" target="_blank"><i class="bi bi-box-arrow-up-right"></i>Use This Template</a></span></div></div></div>  </div>
+</header><div id="quarto-content" class="page-columns page-rows-contents page-layout-article toc-left">
+<div id="quarto-sidebar-toc-left" class="sidebar toc-left">
+  <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction"><span class="header-section-number">1</span> Introduction</a></li>
+  <li><a href="#data-and-methods" id="toc-data-and-methods" class="nav-link" data-scroll-target="#data-and-methods"><span class="header-section-number">2</span> Data and Methods</a>
+  <ul class="collapse">
+  <li><a href="#about-the-data" id="toc-about-the-data" class="nav-link" data-scroll-target="#about-the-data"><span class="header-section-number">2.1</span> About the Data</a></li>
+  <li><a href="#environment-setup" id="toc-environment-setup" class="nav-link" data-scroll-target="#environment-setup"><span class="header-section-number">2.2</span> Environment Setup</a></li>
+  <li><a href="#exploratory-data-analysis" id="toc-exploratory-data-analysis" class="nav-link" data-scroll-target="#exploratory-data-analysis"><span class="header-section-number">2.3</span> Exploratory Data analysis</a></li>
+  <li><a href="#data-cleaning-and-model-fitting" id="toc-data-cleaning-and-model-fitting" class="nav-link" data-scroll-target="#data-cleaning-and-model-fitting"><span class="header-section-number">2.4</span> Data Cleaning and Model Fitting</a></li>
+  </ul></li>
+  <li><a href="#results" id="toc-results" class="nav-link" data-scroll-target="#results"><span class="header-section-number">3</span> Results</a></li>
+  <li><a href="#future-work-next-steps" id="toc-future-work-next-steps" class="nav-link" data-scroll-target="#future-work-next-steps"><span class="header-section-number">4</span> Future Work / Next Steps</a></li>
+  <li><a href="#data-and-code-availability" id="toc-data-and-code-availability" class="nav-link" data-scroll-target="#data-and-code-availability"><span class="header-section-number">5</span> Data and Code Availability</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
+  </ul>
+<div class="quarto-alternate-notebooks"><h2>Notebooks</h2><ul><li><a href="eda_report-preview.html"><i class="bi bi-journal-code"></i>eda_report.md</a></li><li><a href="eda-preview.html"><i class="bi bi-journal-code"></i>Look at all patients</a></li><li><a href="nitrogen_dioxide_patient_analysis-preview.html"><i class="bi bi-journal-code"></i>Spark setup</a></li><li><a href="spark_report-preview.html"><i class="bi bi-journal-code"></i>spark_report.md</a></li></ul></div></nav>
+</div>
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+</div>
+<main class="content quarto-banner-title-block" id="quarto-document-content" tabindex="-1">
+
+
+
+  
+
+
+<section id="introduction" class="level2" data-number="1">
+<h2 data-number="1" class="anchored" data-anchor-id="introduction"><span class="header-section-number">1</span> Introduction</h2>
+<p>Healthcare data are incredibly difficult to procure, with the goal of performing predictive modeling. All data must be anonymized to maintain privacy of the patients and individuals present in the data. Moreover, generating a realistic amount of data for a hospital or healthcare company is an astronomically tall task, simply due to the sheer scale of the industry in the United States. Therefore, it becomes a real challenge for hospitals and other businesses in the health service industry to utilize data science to make better financial and health-related decisions on behalf of their patients, their employees, and their bottom line.</p>
+<p>For hospitals, data science can help with resource allocation to minimize costs for the hospitals, and to maximize success in terms of diagnosing and treating their patients. Spending is already a massive issue for hospitals, as they are notoriously understaffed and overworked. As of 2024, hospital spending in the US was expected to grow by at least 5% each year for the next 10 years, with physician and clinical services spending hovering around the same number as well. Hospitals need a way to optimize resources to serve their ever-changing patient landscape.</p>
+<p>The area this case study attempts to understand is diagnosing patients. According to a 2013 study, costs of diagnostic testing account for over 10% of healthcare costs, and wasted diagnostic imaging accounts for billions of dollars annually. Both numbers have likely been growing each year since then as well. Hospitals spend a fortune staffing and acquiring equipment for patients with all types of conditions, and if they could better determine if a particular diagnostic test or treatment plan is well-suited to a given patient, this can be mutually beneficial in the long run, both for the hospital and for its patients.</p>
+<p>Our approach is a small-scale case study to determine the viability of available data to predict when a patient ought to be treated for a lung condition. We attempt to generate a classification machine learning problem that can be scaled for massive healthcare datasets. It utilizes a sample of synthetically-generated, anonymized healthcare data from the greater Los Angeles (LA) area, including patient demographic information and hospital visit frequency information, mirrored with a supplementary dataset containing daily nitrogen dioxide (NO2) readings in the various LA zip codes.</p>
+</section>
+<section id="data-and-methods" class="level2" data-number="2">
+<h2 data-number="2" class="anchored" data-anchor-id="data-and-methods"><span class="header-section-number">2</span> Data and Methods</h2>
+<section id="about-the-data" class="level3" data-number="2.1">
+<h3 data-number="2.1" class="anchored" data-anchor-id="about-the-data"><span class="header-section-number">2.1</span> About the Data</h3>
+<p>As indicated, we have two main datasets, both being at a far smaller scale than would be required to generate a high-confidence classification machine learning model.</p>
+<p>The first dataset is a sample of synthetically-generated healthcare records. The dataset is generated according to the Observational Medical Outcomes Partnership (OCOM) Common Data Model (CDM). This is an open community data standard that attempts to develop a standard structure and content for observational data. More specifically, it uses the Fast Healthcare Interoperability Resources (FHIR) Specification, which is often utilized by hospitals to allow for the fast exchange of healthcare information. The data are split into many ndjson files, partitioned by the type of encounter. For example, there is an entire file for medical requests, a file for diagnoses, a file for procedures, etc. There is an encounters file that is the master table for all of these more specific tables. Finally, there is a table specifically for patient information. This file will be our most utilized table, as our analysis and predictions will be on the level of an individual patient.</p>
+<p>The data are arranged in JSON format, so a great deal of effort was put into analyzing all of the individual tables and their nested attributes to determine what features would be useful in our study. The condition that the patient has is clearly the most important, as that will be our response variable. We also wanted to apply to our model the frequency of which a patient has a medication request submitted, since that may be directly correlated to the condition a patient has. We extracted some demographic information on each patient, such as their age and gender. Finally, we parsed their location, including zip code and latitude/longitude, to supplement our second dataset.</p>
+<p>The second dataset, which provides the key feature for our classification models, is the result of a 2021 study in the Los Angeles metropolitan area. It looked at daily nitrogen oxide (NO2) readings by zip code in the LA area. According to the Environmental Protection Agency (EPA), NO2 can linger in the air, can have adverse respiratory health effects when inhaled. For example, it can aggravate respiratory conditions, such as asthma, leading to coughing and other symptoms. It can also cause asthma or make someone more susceptible to developing respiratory conditions, when consumed in high quantities over an extended period of time. Since the subset of patients we have in the FHIR dataset is also located in the LA metropolitan area, this is an ideal dataset to support our classification models.</p>
+</section>
+<section id="environment-setup" class="level3" data-number="2.2">
+<h3 data-number="2.2" class="anchored" data-anchor-id="environment-setup"><span class="header-section-number">2.2</span> Environment Setup</h3>
+<p>This case study will make use of Apache Spark, more specifically the PySpark module in Python. Since we want to prove that the findings of our study can be generalized to very large hospital datasets, we wanted to design our environment to be able to scale easily, and Spark provides the flexibility to do so. All of our analysis takes place on a remote AWS EC2 instance. We attach 3 worker nodes for additional processing power, but this number is entirely flexible as the underlying data scales. For the scale of our dataset, no worker nodes would be required, as a standard computer would be able to store everything in memory and perform all operations locally. Nevertheless, our current setup allows for the connection of worker nodes, so we take advantage of their utility in this study.</p>
+<p>We are using PySpark version 4.3.0, which contains all of the functionality we need. It has the ability to create Spark DataFrames, which allow for lazy execution of data extractions and transformations. It also has data cleaning capabilities, including much of the data cleaning functions, such as normalization and encoding of categorical features. Finally, it has machine learning functions that we can utilize for binary classification of the condition of synthetically generated hospital patients. It allows for the creation of entire machine learning pipelines that can be lazily executed and repeated as more data is ingested (both patient data and NO2 data).</p>
+</section>
+<section id="exploratory-data-analysis" class="level3" data-number="2.3">
+<h3 data-number="2.3" class="anchored" data-anchor-id="exploratory-data-analysis"><span class="header-section-number">2.3</span> Exploratory Data analysis</h3>
+<p>To begin, we looked at the patient information to determine if the data are well-suited for prediction. Out of the 100 patients, there is a near-perfect split between male and female, with the ratio being 55-54. While this will not necessarily be the case for larger datasets, this increases the confidence that this can be used as an unbiased parameter in our models.</p>
+<p>We looked at the volume of procedures across the sample of patients. This is useful for us to determine if the timeline of our NO2 data is aligned with when patients were getting records in our synthetic FHIR database. As shown in the below figure, rates have spiked in the previous decade, and are still quite high in 2021, confirming that patient diagnoses and procedures were at a peak around 2021, when the NO2 recordings were from.</p>
+<p>Additionally, we looked at annual counts of medical requests, which is perhaps a better indicator of patient activity in our sampled hospital. This line plot appears to peak around 2021, with steady growth in our 109 patients.</p>
+<p>We also looked at the NO2 readings, to determine if there were any anomalies, missing data, or if there was too much consistency in the readings across location. However, looking at the below plot, there appears to be enough variability between the locations that would hopefully allow for NO2 readings to be an influential feature in our models. For example, some of the peaks occur at over 50 ppb, while other values hover between 15 and 25 consistently.</p>
+</section>
+<section id="data-cleaning-and-model-fitting" class="level3" data-number="2.4">
+<h3 data-number="2.4" class="anchored" data-anchor-id="data-cleaning-and-model-fitting"><span class="header-section-number">2.4</span> Data Cleaning and Model Fitting</h3>
+<p>We decided to train two classification models. The first is a random forest model, which was chosen because it is normally high-performing “out-of-the-box”, and it is good against overfitting, both of which were concerns given the low volume of data we have to train it on. The second model is a logistic regression model, which is often the default model of choice for binary classification, so it will provide a good baseline for whether the data are viable for this machine learning approach in order to predict patients with lung conditions.</p>
+<p>There is some data cleaning that must first be addressed before we can train the models. First, we extracted the features from the various JSON files, such as latitude/longitude, patient zip code, and city. We also performed a similar extraction of our response variable from the “Conditions” JSON file and joined on the unique ID for each patient. In order to join the NO2 data onto the patient data, we had to determine which location most closely matched each patient. The NO2 data is divided by zip code, with a daily max for each location. Therefore, we took the average of all values to get a single value for each zip code across the observed year (2021). If a patient had an address with a zip code that matched one from the NO2 data, that patient was given that location’s NO2 value. Otherwise, we calculated the Euclidean distance from each patient to each location in the supplementary data. The location that was the shortest distance was chosen. If the closest location was at least 25 km away, we determined that this patient was unfit for our training dataset, and we removed that observation from our data. After performing this calculation, we were left with just 100 patients. Finally, we had to address the ratio in our response variable. Originally, we were just going to look at patients with bronchitis. However, this made up a small percentage of the data, to the point where our model results would become unreliable, and would predict a uniform “no bronchitis” for all test observations. Therefore, we absorbed other terms related to lung conditions, such as asthma, lung, and respiratory. After fixing our binary indicator to include diagnoses that included those terms as well, we were left with 45% of patients having a lung-related condition, and 55% without.</p>
+<p>After cleaning the data, we split the data into training and test sets at an 80/20 split, using the seed 6000 for repeatability. We indexed and one-hot encoded our categorical features, which is optimal for this approach, especially using Apache Spark, as it will scale well when the data are much larger in scale. For the logistic regression, we also used a standard scaler to normalize and standardize the numeric features. Both models were trained using standard hyperparameters, without any tuning. The reason for this was because it was determined that the size of the data is small enough that we do not want to overfit the models. Moreover, when this is in production at a larger scale, this is not something that can be constantly re-run and hyperparameter tuned. We have two binary classification machine learning models, trained on the exact same training and test datasets.</p>
+</section>
+</section>
+<section id="results" class="level2" data-number="3">
+<h2 data-number="3" class="anchored" data-anchor-id="results"><span class="header-section-number">3</span> Results</h2>
+<div id="tbl-data" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-data-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: Summary statistics for the primary data sets.
+</figcaption>
+<div aria-describedby="tbl-data-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Model</th>
+<th>TP</th>
+<th>TN</th>
+<th>FP</th>
+<th>FN</th>
+<th>Accuracy</th>
+<th>Precision</th>
+<th>Recall</th>
+<th>Specificity</th>
+<th>F1</th>
+<th>AUC ROC</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Random Forest</td>
+<td>4</td>
+<td>10</td>
+<td>5</td>
+<td>4</td>
+<td>0.61</td>
+<td>0.44</td>
+<td>0.5</td>
+<td>0.67</td>
+<td>0.47</td>
+<td>0.67</td>
+</tr>
+<tr class="even">
+<td>Logistic Regression</td>
+<td>3</td>
+<td>13</td>
+<td>2</td>
+<td>5</td>
+<td>0.7</td>
+<td>0.6</td>
+<td>0.38</td>
+<td>0.87</td>
+<td>0.46</td>
+<td>0.55</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>While the metrics are not to be judged too heavily due to the fact that the test set is only 23 patients, we are able to draw some key conclusions. First, both models achieve greater than 60% accuracy, indicating that even with such a small sample size, this case study approach proves that a machine learning model is better than random chance. Next, we can interpret from the confusion matrix that both models are stronger when it comes to positively identifying patients without a lung condition, as compared to patients with a lung condition. However, this could be due to sample size bias in the test set, as this random seed had more of the control group in the test set than the average distribution across the entire sample dataset.</p>
+</section>
+<section id="future-work-next-steps" class="level2" data-number="4">
+<h2 data-number="4" class="anchored" data-anchor-id="future-work-next-steps"><span class="header-section-number">4</span> Future Work / Next Steps</h2>
+</section>
+<section id="data-and-code-availability" class="level2" data-number="5">
+<h2 data-number="5" class="anchored" data-anchor-id="data-and-code-availability"><span class="header-section-number">5</span> Data and Code Availability</h2>
+<p>All code and data are available at the project’s <a href="https://github.com/rinaldij10/dsan6000-final-project">GitHub repository</a></p>
+</section>
+<section id="references" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="references">References</h2>
+<div id="refs" role="list">
+
+</div>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

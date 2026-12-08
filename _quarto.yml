@@ -1,0 +1,20 @@
+project:
+  type: manuscript
+  output-dir: docs
+
+manuscript:
+  article: index.qmd
+  code-links:
+    - repo
+    - text: Use This Template
+      icon: box-arrow-up-right
+      href: https://github.com/rinaldij10/dsan6000-final-project
+      target: _blank
+
+format:
+  html:
+    toc: true
+    number-sections: true
+    css: "./style.css"
+    mainfont: "Caslon, serif"
+  pdf: default
