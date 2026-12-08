@@ -38,7 +38,7 @@ Our approach is a small-scale case study to determine the viability of available
 We attempt to generate a classification machine learning problem that can be scaled for massive healthcare datasets. 
 It utilizes a sample of synthetically-generated, anonymized healthcare data from the greater Los Angeles (LA) area, 
 including patient demographic information and hospital visit frequency information, 
-mirrored with a supplementary dataset containing daily nitrogen dioxide (NO2) readings in the various LA zip codes. 
+mirrored with a supplementary dataset containing daily nitrogen dioxide (NO<sub>2</sub>) readings in the various LA zip codes. 
 
 
 ## Data and Methods
