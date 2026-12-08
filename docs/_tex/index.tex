@@ -318,10 +318,32 @@ previous decade, and are still quite high in 2021, confirming that
 patient diagnoses and procedures were at a peak around 2021, when the
 NO2 recordings were from.
 
+\begin{figure}[H]
+
+{\centering \pandocbounded{\includegraphics[keepaspectratio]{images/procedure_annual_counts.png}}
+
+}
+
+\caption{Number of medical procedures across the patient database, by
+year.}
+
+\end{figure}%
+
 Additionally, we looked at annual counts of medical requests, which is
 perhaps a better indicator of patient activity in our sampled hospital.
 This line plot appears to peak around 2021, with steady growth in our
 109 patients.
+
+\begin{figure}[H]
+
+{\centering \pandocbounded{\includegraphics[keepaspectratio]{images/annual_med_request_counts.png}}
+
+}
+
+\caption{Number of medical requests across the patient database, by
+year.}
+
+\end{figure}%
 
 We also looked at the NO2 readings, to determine if there were any
 anomalies, missing data, or if there was too much consistency in the
@@ -330,6 +352,17 @@ appears to be enough variability between the locations that would
 hopefully allow for NO2 readings to be an influential feature in our
 models. For example, some of the peaks occur at over 50 ppb, while other
 values hover between 15 and 25 consistently.
+
+\begin{figure}[H]
+
+{\centering \pandocbounded{\includegraphics[keepaspectratio]{images/NO2_daily_by_sitename.png}}
+
+}
+
+\caption{Daily nitrogen oxide reading by location, across greater Los
+Angeles metropolitan area in 2021.}
+
+\end{figure}%
 
 \subsubsection{Data Cleaning and Model
 Fitting}\label{data-cleaning-and-model-fitting}
@@ -398,8 +431,8 @@ exact same training and test datasets.
   >{\raggedright\arraybackslash}p{(\linewidth - 20\tabcolsep) * \real{0.0909}}
   >{\raggedright\arraybackslash}p{(\linewidth - 20\tabcolsep) * \real{0.0909}}
   >{\raggedright\arraybackslash}p{(\linewidth - 20\tabcolsep) * \real{0.0909}}@{}}
-\caption{Summary statistics for the primary data
-sets.}\label{tbl-data}\tabularnewline
+\caption{Model summary metrics for the two binary classification
+models.}\label{tbl-data}\tabularnewline
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Model
@@ -471,6 +504,18 @@ without a lung condition, as compared to patients with a lung condition.
 However, this could be due to sample size bias in the test set, as this
 random seed had more of the control group in the test set than the
 average distribution across the entire sample dataset.
+
+\begin{figure}[H]
+
+{\centering \pandocbounded{\includegraphics[keepaspectratio]{images/confusion_matrices.png}}
+
+}
+
+\caption{Confusion matrix results from our two classification models. A
+value of 1 means the patient had a lung condition, and 0 means they did
+not.}
+
+\end{figure}%
 
 \subsection{Future Work / Next Steps}\label{future-work-next-steps}
 

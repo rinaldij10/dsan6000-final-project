@@ -66,8 +66,8 @@ since that may be directly correlated to the condition a patient has. We extract
 such as their age and gender. Finally, we parsed their location, including zip code and latitude/longitude, to supplement our second dataset.
 
 The second dataset, which provides the key feature for our classification models, is the result of a 2021 study in the Los Angeles metropolitan area. 
-It looked at daily nitrogen oxide (NO2) readings by zip code in the LA area. According to the Environmental Protection Agency (EPA), 
-NO2 can linger in the air, can have adverse respiratory health effects when inhaled. For example, it can aggravate respiratory conditions, 
+It looked at daily nitrogen oxide (NO<sub>2</sub>) readings by zip code in the LA area. According to the Environmental Protection Agency (EPA), 
+NO<sub>2</sub> can linger in the air, can have adverse respiratory health effects when inhaled. For example, it can aggravate respiratory conditions, 
 such as asthma, leading to coughing and other symptoms. It can also cause asthma or make someone more susceptible 
 to developing respiratory conditions, when consumed in high quantities over an extended period of time. 
 Since the subset of patients we have in the FHIR dataset is also located in the LA metropolitan area, 
@@ -88,7 +88,7 @@ which allow for lazy execution of data extractions and transformations. It also 
 including much of the data cleaning functions, such as normalization and encoding of categorical features. 
 Finally, it has machine learning functions that we can utilize for binary classification of the condition of synthetically generated hospital patients. 
 It allows for the creation of entire machine learning pipelines that can be lazily executed and repeated as more data is ingested 
-(both patient data and NO2 data). 
+(both patient data and NO<sub>2</sub> data). 
 
 ### Exploratory Data analysis
 
@@ -97,17 +97,23 @@ Out of the 100 patients, there is a near-perfect split between male and female, 
 While this will not necessarily be the case for larger datasets, this increases the confidence that this can be used as an unbiased parameter in our models. 
 
 We looked at the volume of procedures across the sample of patients. 
-This is useful for us to determine if the timeline of our NO2 data is aligned with when patients were getting records in our synthetic FHIR database. 
+This is useful for us to determine if the timeline of our NO<sub>2</sub> data is aligned with when patients were getting records in our synthetic FHIR database. 
 As shown in the below figure, rates have spiked in the previous decade, and are still quite high in 2021, 
-confirming that patient diagnoses and procedures were at a peak around 2021, when the NO2 recordings were from.
+confirming that patient diagnoses and procedures were at a peak around 2021, when the NO<sub>2</sub> recordings were from.
+
+![Number of medical procedures across the patient database, by year.](images/procedure_annual_counts.png)
 
 Additionally, we looked at annual counts of medical requests, which is perhaps a better indicator of patient activity in our sampled hospital. 
 This line plot appears to peak around 2021, with steady growth in our 109 patients.
 
-We also looked at the NO2 readings, to determine if there were any anomalies, missing data, 
+![Number of medical requests across the patient database, by year.](images/annual_med_request_counts.png)
+
+We also looked at the NO<sub>2</sub> readings, to determine if there were any anomalies, missing data, 
 or if there was too much consistency in the readings across location. However, looking at the below plot, 
-there appears to be enough variability between the locations that would hopefully allow for NO2 readings to be an influential feature in our models. 
+there appears to be enough variability between the locations that would hopefully allow for NO<sub>2</sub> readings to be an influential feature in our models. 
 For example, some of the peaks occur at over 50 ppb, while other values hover between 15 and 25 consistently. 
+
+![Daily nitrogen oxide reading by location, across greater Los Angeles metropolitan area in 2021.](images/NO2_daily_by_sitename.png)
 
 ### Data Cleaning and Model Fitting
 
@@ -120,10 +126,10 @@ so it will provide a good baseline for whether the data are viable for this mach
 There is some data cleaning that must first be addressed before we can train the models. 
 First, we extracted the features from the various JSON files, such as latitude/longitude, patient zip code, and city. 
 We also performed a similar extraction of our response variable from the “Conditions” JSON file and joined on the unique ID for each patient. 
-In order to join the NO2 data onto the patient data, we had to determine which location most closely matched each patient. 
-The NO2 data is divided by zip code, with a daily max for each location. 
+In order to join the NO<sub>2</sub> data onto the patient data, we had to determine which location most closely matched each patient. 
+The NO<sub>2</sub> data is divided by zip code, with a daily max for each location. 
 Therefore, we took the average of all values to get a single value for each zip code across the observed year (2021). 
-If a patient had an address with a zip code that matched one from the NO2 data, that patient was given that location’s NO2 value. 
+If a patient had an address with a zip code that matched one from the NO<sub>2</sub> data, that patient was given that location’s NO<sub>2</sub> value. 
 Otherwise, we calculated the Euclidean distance from each patient to each location in the supplementary data. 
 The location that was the shortest distance was chosen. 
 If the closest location was at least 25 km away, we determined that this patient was unfit for our training dataset, 
@@ -152,7 +158,7 @@ We have two binary classification machine learning models, trained on the exact 
 | Logistic Regression | 3 | 13 | 2 | 5 | 0.7 | 0.6 | 0.38 | 0.87 | 0.46 | 0.55 |
 
 
-: Summary statistics for the primary data sets. {#tbl-data}
+: Model summary metrics for the two binary classification models. {#tbl-data}
 
 While the metrics are not to be judged too heavily due to the fact that the test set is only 23 patients, we are able to draw some key conclusions. 
 First, both models achieve greater than 60% accuracy, indicating that even with such a small sample size, 
@@ -161,6 +167,7 @@ Next, we can interpret from the confusion matrix that both models are stronger w
 as compared to patients with a lung condition. However, this could be due to sample size bias in the test set, 
 as this random seed had more of the control group in the test set than the average distribution across the entire sample dataset. 
 
+![Confusion matrix results from our two classification models. A value of 1 means the patient had a lung condition, and 0 means they did not.](images/confusion_matrices.png)
 
 ## Future Work / Next Steps
 

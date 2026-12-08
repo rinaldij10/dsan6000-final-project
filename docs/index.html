@@ -62,6 +62,9 @@ div.csl-indent {
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
 <link href="site_libs/bootstrap/bootstrap-390239eee10edaa13c3ff9b446e457c7.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
 <style>
 
       .quarto-title-block .quarto-title-banner h1,
@@ -189,24 +192,42 @@ background: #041e42;
 <p>As indicated, we have two main datasets, both being at a far smaller scale than would be required to generate a high-confidence classification machine learning model.</p>
 <p>The first dataset is a sample of synthetically-generated healthcare records. The dataset is generated according to the Observational Medical Outcomes Partnership (OCOM) Common Data Model (CDM). This is an open community data standard that attempts to develop a standard structure and content for observational data. More specifically, it uses the Fast Healthcare Interoperability Resources (FHIR) Specification, which is often utilized by hospitals to allow for the fast exchange of healthcare information. The data are split into many ndjson files, partitioned by the type of encounter. For example, there is an entire file for medical requests, a file for diagnoses, a file for procedures, etc. There is an encounters file that is the master table for all of these more specific tables. Finally, there is a table specifically for patient information. This file will be our most utilized table, as our analysis and predictions will be on the level of an individual patient.</p>
 <p>The data are arranged in JSON format, so a great deal of effort was put into analyzing all of the individual tables and their nested attributes to determine what features would be useful in our study. The condition that the patient has is clearly the most important, as that will be our response variable. We also wanted to apply to our model the frequency of which a patient has a medication request submitted, since that may be directly correlated to the condition a patient has. We extracted some demographic information on each patient, such as their age and gender. Finally, we parsed their location, including zip code and latitude/longitude, to supplement our second dataset.</p>
-<p>The second dataset, which provides the key feature for our classification models, is the result of a 2021 study in the Los Angeles metropolitan area. It looked at daily nitrogen oxide (NO2) readings by zip code in the LA area. According to the Environmental Protection Agency (EPA), NO2 can linger in the air, can have adverse respiratory health effects when inhaled. For example, it can aggravate respiratory conditions, such as asthma, leading to coughing and other symptoms. It can also cause asthma or make someone more susceptible to developing respiratory conditions, when consumed in high quantities over an extended period of time. Since the subset of patients we have in the FHIR dataset is also located in the LA metropolitan area, this is an ideal dataset to support our classification models.</p>
+<p>The second dataset, which provides the key feature for our classification models, is the result of a 2021 study in the Los Angeles metropolitan area. It looked at daily nitrogen oxide (NO<sub>2</sub>) readings by zip code in the LA area. According to the Environmental Protection Agency (EPA), NO<sub>2</sub> can linger in the air, can have adverse respiratory health effects when inhaled. For example, it can aggravate respiratory conditions, such as asthma, leading to coughing and other symptoms. It can also cause asthma or make someone more susceptible to developing respiratory conditions, when consumed in high quantities over an extended period of time. Since the subset of patients we have in the FHIR dataset is also located in the LA metropolitan area, this is an ideal dataset to support our classification models.</p>
 </section>
 <section id="environment-setup" class="level3" data-number="2.2">
 <h3 data-number="2.2" class="anchored" data-anchor-id="environment-setup"><span class="header-section-number">2.2</span> Environment Setup</h3>
 <p>This case study will make use of Apache Spark, more specifically the PySpark module in Python. Since we want to prove that the findings of our study can be generalized to very large hospital datasets, we wanted to design our environment to be able to scale easily, and Spark provides the flexibility to do so. All of our analysis takes place on a remote AWS EC2 instance. We attach 3 worker nodes for additional processing power, but this number is entirely flexible as the underlying data scales. For the scale of our dataset, no worker nodes would be required, as a standard computer would be able to store everything in memory and perform all operations locally. Nevertheless, our current setup allows for the connection of worker nodes, so we take advantage of their utility in this study.</p>
-<p>We are using PySpark version 4.3.0, which contains all of the functionality we need. It has the ability to create Spark DataFrames, which allow for lazy execution of data extractions and transformations. It also has data cleaning capabilities, including much of the data cleaning functions, such as normalization and encoding of categorical features. Finally, it has machine learning functions that we can utilize for binary classification of the condition of synthetically generated hospital patients. It allows for the creation of entire machine learning pipelines that can be lazily executed and repeated as more data is ingested (both patient data and NO2 data).</p>
+<p>We are using PySpark version 4.3.0, which contains all of the functionality we need. It has the ability to create Spark DataFrames, which allow for lazy execution of data extractions and transformations. It also has data cleaning capabilities, including much of the data cleaning functions, such as normalization and encoding of categorical features. Finally, it has machine learning functions that we can utilize for binary classification of the condition of synthetically generated hospital patients. It allows for the creation of entire machine learning pipelines that can be lazily executed and repeated as more data is ingested (both patient data and NO<sub>2</sub> data).</p>
 </section>
 <section id="exploratory-data-analysis" class="level3" data-number="2.3">
 <h3 data-number="2.3" class="anchored" data-anchor-id="exploratory-data-analysis"><span class="header-section-number">2.3</span> Exploratory Data analysis</h3>
 <p>To begin, we looked at the patient information to determine if the data are well-suited for prediction. Out of the 100 patients, there is a near-perfect split between male and female, with the ratio being 55-54. While this will not necessarily be the case for larger datasets, this increases the confidence that this can be used as an unbiased parameter in our models.</p>
-<p>We looked at the volume of procedures across the sample of patients. This is useful for us to determine if the timeline of our NO2 data is aligned with when patients were getting records in our synthetic FHIR database. As shown in the below figure, rates have spiked in the previous decade, and are still quite high in 2021, confirming that patient diagnoses and procedures were at a peak around 2021, when the NO2 recordings were from.</p>
+<p>We looked at the volume of procedures across the sample of patients. This is useful for us to determine if the timeline of our NO<sub>2</sub> data is aligned with when patients were getting records in our synthetic FHIR database. As shown in the below figure, rates have spiked in the previous decade, and are still quite high in 2021, confirming that patient diagnoses and procedures were at a peak around 2021, when the NO<sub>2</sub> recordings were from.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="images/procedure_annual_counts.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Number of medical procedures across the patient database, by year."><img src="images/procedure_annual_counts.png" class="img-fluid figure-img" alt="Number of medical procedures across the patient database, by year."></a></p>
+<figcaption>Number of medical procedures across the patient database, by year.</figcaption>
+</figure>
+</div>
 <p>Additionally, we looked at annual counts of medical requests, which is perhaps a better indicator of patient activity in our sampled hospital. This line plot appears to peak around 2021, with steady growth in our 109 patients.</p>
-<p>We also looked at the NO2 readings, to determine if there were any anomalies, missing data, or if there was too much consistency in the readings across location. However, looking at the below plot, there appears to be enough variability between the locations that would hopefully allow for NO2 readings to be an influential feature in our models. For example, some of the peaks occur at over 50 ppb, while other values hover between 15 and 25 consistently.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="images/annual_med_request_counts.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Number of medical requests across the patient database, by year."><img src="images/annual_med_request_counts.png" class="img-fluid figure-img" alt="Number of medical requests across the patient database, by year."></a></p>
+<figcaption>Number of medical requests across the patient database, by year.</figcaption>
+</figure>
+</div>
+<p>We also looked at the NO<sub>2</sub> readings, to determine if there were any anomalies, missing data, or if there was too much consistency in the readings across location. However, looking at the below plot, there appears to be enough variability between the locations that would hopefully allow for NO<sub>2</sub> readings to be an influential feature in our models. For example, some of the peaks occur at over 50 ppb, while other values hover between 15 and 25 consistently.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="images/NO2_daily_by_sitename.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Daily nitrogen oxide reading by location, across greater Los Angeles metropolitan area in 2021."><img src="images/NO2_daily_by_sitename.png" class="img-fluid figure-img" alt="Daily nitrogen oxide reading by location, across greater Los Angeles metropolitan area in 2021."></a></p>
+<figcaption>Daily nitrogen oxide reading by location, across greater Los Angeles metropolitan area in 2021.</figcaption>
+</figure>
+</div>
 </section>
 <section id="data-cleaning-and-model-fitting" class="level3" data-number="2.4">
 <h3 data-number="2.4" class="anchored" data-anchor-id="data-cleaning-and-model-fitting"><span class="header-section-number">2.4</span> Data Cleaning and Model Fitting</h3>
 <p>We decided to train two classification models. The first is a random forest model, which was chosen because it is normally high-performing “out-of-the-box”, and it is good against overfitting, both of which were concerns given the low volume of data we have to train it on. The second model is a logistic regression model, which is often the default model of choice for binary classification, so it will provide a good baseline for whether the data are viable for this machine learning approach in order to predict patients with lung conditions.</p>
-<p>There is some data cleaning that must first be addressed before we can train the models. First, we extracted the features from the various JSON files, such as latitude/longitude, patient zip code, and city. We also performed a similar extraction of our response variable from the “Conditions” JSON file and joined on the unique ID for each patient. In order to join the NO2 data onto the patient data, we had to determine which location most closely matched each patient. The NO2 data is divided by zip code, with a daily max for each location. Therefore, we took the average of all values to get a single value for each zip code across the observed year (2021). If a patient had an address with a zip code that matched one from the NO2 data, that patient was given that location’s NO2 value. Otherwise, we calculated the Euclidean distance from each patient to each location in the supplementary data. The location that was the shortest distance was chosen. If the closest location was at least 25 km away, we determined that this patient was unfit for our training dataset, and we removed that observation from our data. After performing this calculation, we were left with just 100 patients. Finally, we had to address the ratio in our response variable. Originally, we were just going to look at patients with bronchitis. However, this made up a small percentage of the data, to the point where our model results would become unreliable, and would predict a uniform “no bronchitis” for all test observations. Therefore, we absorbed other terms related to lung conditions, such as asthma, lung, and respiratory. After fixing our binary indicator to include diagnoses that included those terms as well, we were left with 45% of patients having a lung-related condition, and 55% without.</p>
+<p>There is some data cleaning that must first be addressed before we can train the models. First, we extracted the features from the various JSON files, such as latitude/longitude, patient zip code, and city. We also performed a similar extraction of our response variable from the “Conditions” JSON file and joined on the unique ID for each patient. In order to join the NO<sub>2</sub> data onto the patient data, we had to determine which location most closely matched each patient. The NO<sub>2</sub> data is divided by zip code, with a daily max for each location. Therefore, we took the average of all values to get a single value for each zip code across the observed year (2021). If a patient had an address with a zip code that matched one from the NO<sub>2</sub> data, that patient was given that location’s NO<sub>2</sub> value. Otherwise, we calculated the Euclidean distance from each patient to each location in the supplementary data. The location that was the shortest distance was chosen. If the closest location was at least 25 km away, we determined that this patient was unfit for our training dataset, and we removed that observation from our data. After performing this calculation, we were left with just 100 patients. Finally, we had to address the ratio in our response variable. Originally, we were just going to look at patients with bronchitis. However, this made up a small percentage of the data, to the point where our model results would become unreliable, and would predict a uniform “no bronchitis” for all test observations. Therefore, we absorbed other terms related to lung conditions, such as asthma, lung, and respiratory. After fixing our binary indicator to include diagnoses that included those terms as well, we were left with 45% of patients having a lung-related condition, and 55% without.</p>
 <p>After cleaning the data, we split the data into training and test sets at an 80/20 split, using the seed 6000 for repeatability. We indexed and one-hot encoded our categorical features, which is optimal for this approach, especially using Apache Spark, as it will scale well when the data are much larger in scale. For the logistic regression, we also used a standard scaler to normalize and standardize the numeric features. Both models were trained using standard hyperparameters, without any tuning. The reason for this was because it was determined that the size of the data is small enough that we do not want to overfit the models. Moreover, when this is in production at a larger scale, this is not something that can be constantly re-run and hyperparameter tuned. We have two binary classification machine learning models, trained on the exact same training and test datasets.</p>
 </section>
 </section>
@@ -215,7 +236,7 @@ background: #041e42;
 <div id="tbl-data" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-data-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;1: Summary statistics for the primary data sets.
+Table&nbsp;1: Model summary metrics for the two binary classification models.
 </figcaption>
 <div aria-describedby="tbl-data-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top table">
@@ -280,6 +301,12 @@ Table&nbsp;1: Summary statistics for the primary data sets.
 </figure>
 </div>
 <p>While the metrics are not to be judged too heavily due to the fact that the test set is only 23 patients, we are able to draw some key conclusions. First, both models achieve greater than 60% accuracy, indicating that even with such a small sample size, this case study approach proves that a machine learning model is better than random chance. Next, we can interpret from the confusion matrix that both models are stronger when it comes to positively identifying patients without a lung condition, as compared to patients with a lung condition. However, this could be due to sample size bias in the test set, as this random seed had more of the control group in the test set than the average distribution across the entire sample dataset.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="images/confusion_matrices.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Confusion matrix results from our two classification models. A value of 1 means the patient had a lung condition, and 0 means they did not."><img src="images/confusion_matrices.png" class="img-fluid figure-img" alt="Confusion matrix results from our two classification models. A value of 1 means the patient had a lung condition, and 0 means they did not."></a></p>
+<figcaption>Confusion matrix results from our two classification models. A value of 1 means the patient had a lung condition, and 0 means they did not.</figcaption>
+</figure>
+</div>
 </section>
 <section id="future-work-next-steps" class="level2" data-number="4">
 <h2 data-number="4" class="anchored" data-anchor-id="future-work-next-steps"><span class="header-section-number">4</span> Future Work / Next Steps</h2>
@@ -774,6 +801,38 @@ Table&nbsp;1: Summary statistics for the primary data sets.
   window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
   </script>
 </div> <!-- /content -->
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
 
 
 
