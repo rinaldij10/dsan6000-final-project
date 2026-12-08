@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-    <title>Spark setup</title>
+    <title>Model Fitting Notebook</title>
     <style>
       /* Default styles provided by pandoc.
       ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -185,7 +185,7 @@
     <nav id="quarto-embed-header" class="headroom fixed-top bg-primary" aria-labelledby="quarto-embed-title">
 
       <a href="index.html" onclick="window.quartoBackToArticle(); return false;" class="btn btn-primary quarto-back-link"><i class="bi bi-caret-left"></i> Back to Article</a>
-      <h6 id="quarto-embed-title"><i class="bi bi-journal-code"></i> Spark setup</h6>
+      <h6 id="quarto-embed-title"><i class="bi bi-journal-code"></i> Model Fitting Notebook</h6>
 
             <a href="./nitrogen_dioxide_patient_analysis.ipynb" class="btn btn-primary quarto-download-embed" download="nitrogen_dioxide_patient_analysis.ipynb">Download Notebook</a>
           </nav>
@@ -193,7 +193,7 @@
      <header id="title-block-header" class="quarto-title-block default toc-left page-columns page-full">
   <div class="quarto-title-banner page-columns page-full">
     <div class="quarto-title column-body">
-      <h1 class="title">Spark setup</h1>
+      <h1 class="title">Model Fitting Notebook</h1>
           </div>
 
     
@@ -221,7 +221,8 @@
     <h2 id="toc-title">Table of contents</h2>
    
   <ul>
-  <li><a href="#combine-the-datasets-to-get-patient-and-no2-information-by-zip-code-or-latitudelongitude-if-there-is-no-match" id="toc-combine-the-datasets-to-get-patient-and-no2-information-by-zip-code-or-latitudelongitude-if-there-is-no-match" class="nav-link active" data-scroll-target="#combine-the-datasets-to-get-patient-and-no2-information-by-zip-code-or-latitudelongitude-if-there-is-no-match"><span class="header-section-number">1</span> Combine the datasets to get patient and no2 information by zip code (or latitude/longitude if there is no match)</a></li>
+  <li><a href="#spark-setup" id="toc-spark-setup" class="nav-link active" data-scroll-target="#spark-setup"><span class="header-section-number">0.1</span> Spark setup</a></li>
+  <li><a href="#combine-the-datasets-to-get-patient-and-no2-information-by-zip-code-or-latitudelongitude-if-there-is-no-match" id="toc-combine-the-datasets-to-get-patient-and-no2-information-by-zip-code-or-latitudelongitude-if-there-is-no-match" class="nav-link" data-scroll-target="#combine-the-datasets-to-get-patient-and-no2-information-by-zip-code-or-latitudelongitude-if-there-is-no-match"><span class="header-section-number">1</span> Combine the datasets to get patient and no2 information by zip code (or latitude/longitude if there is no match)</a></li>
   <li><a href="#now-combine-with-conditions-data-to-get-what-condition-each-patient-has" id="toc-now-combine-with-conditions-data-to-get-what-condition-each-patient-has" class="nav-link" data-scroll-target="#now-combine-with-conditions-data-to-get-what-condition-each-patient-has"><span class="header-section-number">1.1</span> Now combine with Conditions data to get what condition each patient has</a></li>
   <li><a href="#join-number-of-patient-requests" id="toc-join-number-of-patient-requests" class="nav-link" data-scroll-target="#join-number-of-patient-requests"><span class="header-section-number">1.2</span> Join Number of Patient Requests</a></li>
   <li><a href="#join-any-additional-demographic-info-that-we-want-to-use-as-features-in-our-model" id="toc-join-any-additional-demographic-info-that-we-want-to-use-as-features-in-our-model" class="nav-link" data-scroll-target="#join-any-additional-demographic-info-that-we-want-to-use-as-features-in-our-model"><span class="header-section-number">1.3</span> Join any additional demographic info that we want to use as features in our model</a></li>
@@ -235,8 +236,13 @@
 </div>
 <main class="content quarto-banner-title-block" id="quarto-document-content" tabindex="-1">      
 
-       <div id="552b143b" class="cell markdown">
+       <div id="85764f8a" class="cell markdown">
 
+</div>
+<div id="552b143b" class="cell markdown">
+<section id="spark-setup" class="level2" data-number="0.1">
+<h2 data-number="0.1" class="anchored" data-anchor-id="spark-setup"><span class="header-section-number">0.1</span> Spark setup</h2>
+</section>
 </div>
 <div class="cell-container"><div class="cell-decorator"><pre>In [2]:</pre></div><div id="sparksession-stop-previous" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Check for any previously-running sessions and stop them</span></span>
@@ -1238,7 +1244,7 @@ only showing top 3 rows</code></pre>
 <pre><code>0.45</code></pre>
 </div>
 </div></div>
-<div class="cell-container"><div class="cell-decorator"><pre>In [6]:</pre></div><div id="02a1fbc9" class="cell">
+<div class="cell-container"><div class="cell-decorator"><pre>In [7]:</pre></div><div id="02a1fbc9" class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb78"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb78-1"><a href="#cb78-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
 <span id="cb78-2"><a href="#cb78-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> seaborn <span class="im">as</span> sns</span>
 <span id="cb78-3"><a href="#cb78-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -1379,7 +1385,7 @@ only showing top 10 rows</code></pre>
 <h2 data-number="2.1" class="anchored" data-anchor-id="logistic-regression"><span class="header-section-number">2.1</span> Logistic Regression</h2>
 </section>
 </div>
-<div class="cell-container"><div class="cell-decorator"><pre>In [9]:</pre></div><div id="74916aad" class="cell">
+<div class="cell-container"><div class="cell-decorator"><pre>In [10]:</pre></div><div id="74916aad" class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb89"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb89-1"><a href="#cb89-1" aria-hidden="true" tabindex="-1"></a><span class="co">#need to add standardscaler to our numeric features</span></span>
 <span id="cb89-2"><a href="#cb89-2" aria-hidden="true" tabindex="-1"></a>scaler <span class="op">=</span> StandardScaler(</span>
 <span id="cb89-3"><a href="#cb89-3" aria-hidden="true" tabindex="-1"></a>    inputCol<span class="op">=</span><span class="st">"features"</span>,</span>
@@ -1885,7 +1891,7 @@ only showing top 10 rows</code></pre>
 </div>
 </div>
 </div></div>
-<div class="cell-container"><div class="cell-decorator"><pre>In [11]:</pre></div><div id="493d6dda" class="cell">
+<div class="cell-container"><div class="cell-decorator"><pre>In [12]:</pre></div><div id="493d6dda" class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb101"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb101-1"><a href="#cb101-1" aria-hidden="true" tabindex="-1"></a><span class="co">#plot the confusion matrices</span></span>
 <span id="cb101-2"><a href="#cb101-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
 <span id="cb101-3"><a href="#cb101-3" aria-hidden="true" tabindex="-1"></a>rf_cm <span class="op">=</span> pd.crosstab(</span>

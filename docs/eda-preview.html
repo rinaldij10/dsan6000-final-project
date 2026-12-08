@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-    <title>Look at all patients</title>
+    <title>FHIR Data Exploratory Data Analysis</title>
     <style>
       /* Default styles provided by pandoc.
       ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -185,7 +185,7 @@
     <nav id="quarto-embed-header" class="headroom fixed-top bg-primary" aria-labelledby="quarto-embed-title">
 
       <a href="index.html" onclick="window.quartoBackToArticle(); return false;" class="btn btn-primary quarto-back-link"><i class="bi bi-caret-left"></i> Back to Article</a>
-      <h6 id="quarto-embed-title"><i class="bi bi-journal-code"></i> Look at all patients</h6>
+      <h6 id="quarto-embed-title"><i class="bi bi-journal-code"></i> FHIR Data Exploratory Data Analysis</h6>
 
             <a href="./eda.ipynb" class="btn btn-primary quarto-download-embed" download="eda.ipynb">Download Notebook</a>
           </nav>
@@ -193,7 +193,7 @@
      <header id="title-block-header" class="quarto-title-block default toc-left page-columns page-full">
   <div class="quarto-title-banner page-columns page-full">
     <div class="quarto-title column-body">
-      <h1 class="title">Look at all patients</h1>
+      <h1 class="title">FHIR Data Exploratory Data Analysis</h1>
           </div>
 
     
@@ -221,10 +221,11 @@
     <h2 id="toc-title">Table of contents</h2>
    
   <ul>
-  <li><a href="#medication-requests" id="toc-medication-requests" class="nav-link active" data-scroll-target="#medication-requests"><span class="header-section-number">1</span> Medication requests</a></li>
-  <li><a href="#encounters" id="toc-encounters" class="nav-link" data-scroll-target="#encounters"><span class="header-section-number">2</span> Encounters</a></li>
-  <li><a href="#procedures" id="toc-procedures" class="nav-link" data-scroll-target="#procedures"><span class="header-section-number">3</span> Procedures</a></li>
-  <li><a href="#medications" id="toc-medications" class="nav-link" data-scroll-target="#medications"><span class="header-section-number">4</span> Medications</a></li>
+  <li><a href="#look-at-all-patients" id="toc-look-at-all-patients" class="nav-link active" data-scroll-target="#look-at-all-patients"><span class="header-section-number">1</span> Look at all patients</a></li>
+  <li><a href="#medication-requests" id="toc-medication-requests" class="nav-link" data-scroll-target="#medication-requests"><span class="header-section-number">2</span> Medication requests</a></li>
+  <li><a href="#encounters" id="toc-encounters" class="nav-link" data-scroll-target="#encounters"><span class="header-section-number">3</span> Encounters</a></li>
+  <li><a href="#procedures" id="toc-procedures" class="nav-link" data-scroll-target="#procedures"><span class="header-section-number">4</span> Procedures</a></li>
+  <li><a href="#medications" id="toc-medications" class="nav-link" data-scroll-target="#medications"><span class="header-section-number">5</span> Medications</a></li>
   </ul>
 </nav>
 </div>
@@ -232,7 +233,10 @@
 </div>
 <main class="content quarto-banner-title-block" id="quarto-document-content" tabindex="-1">      
 
-       <div class="cell-container"><div class="cell-decorator"><pre>In [1]:</pre></div><div id="sparksession-stop-previous" class="cell" data-execution_count="1">
+       <div id="aff2c4a1" class="cell markdown">
+
+</div>
+<div class="cell-container"><div class="cell-decorator"><pre>In [1]:</pre></div><div id="sparksession-stop-previous" class="cell" data-execution_count="1">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Check for any previously-running sessions and stop them</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pyspark.sql <span class="im">import</span> SparkSession</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -334,7 +338,7 @@ To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLeve
 <pre><code>Available cores (minimum # partitions): 6</code></pre>
 </div>
 </div></div>
-<div class="cell-container"><div class="cell-decorator"><pre>In [1]:</pre></div><div id="21f63bb6" class="cell">
+<div class="cell-container"><div class="cell-decorator"><pre>In [2]:</pre></div><div id="21f63bb6" class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pyspark.sql.functions <span class="im">as</span> F</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div></div>
 <div class="cell-container"><div class="cell-decorator"><pre>In [8]:</pre></div><div id="93536b7d" class="cell" data-execution_count="8">
@@ -920,9 +924,11 @@ SLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further detail
 </div>
 </div></div>
 <div id="1a6c9271" class="cell markdown">
-
+<section id="look-at-all-patients" class="level1" data-number="1">
+<h1 data-number="1"><span class="header-section-number">1</span> Look at all patients</h1>
+</section>
 </div>
-<div class="cell-container"><div class="cell-decorator"><pre>In [3]:</pre></div><div id="a23328d6" class="cell">
+<div class="cell-container"><div class="cell-decorator"><pre>In [4]:</pre></div><div id="a23328d6" class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>patients <span class="op">=</span> (spark.read.json(<span class="st">"s3a://dsan6000-final/healthcare/FHIR/Patient-0.ndjson"</span>))</span>
 <span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="co"># patients.show()</span></span>
 <span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>patients.printSchema()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -1150,7 +1156,7 @@ only showing top 1 row</code></pre>
 <pre><code>109</code></pre>
 </div>
 </div></div>
-<div class="cell-container"><div class="cell-decorator"><pre>In [4]:</pre></div><div id="473bce04" class="cell">
+<div class="cell-container"><div class="cell-decorator"><pre>In [5]:</pre></div><div id="473bce04" class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>patients <span class="op">=</span> patients.withColumn(<span class="st">"birthDate"</span>, F.to_date(F.col(<span class="st">'birthDate'</span>), <span class="st">"yyyy-MM-dd"</span>))</span>
 <span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>patients.select(</span>
 <span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>    F.<span class="bu">min</span>(<span class="st">"birthDate"</span>).alias(<span class="st">"earliest_date"</span>),</span>
@@ -1184,8 +1190,8 @@ only showing top 1 row</code></pre>
 </div>
 </div></div>
 <div id="f98092cb" class="cell markdown">
-<section id="medication-requests" class="level1" data-number="1">
-<h1 data-number="1"><span class="header-section-number">1</span> Medication requests</h1>
+<section id="medication-requests" class="level1" data-number="2">
+<h1 data-number="2"><span class="header-section-number">2</span> Medication requests</h1>
 </section>
 </div>
 <div class="cell-container"><div class="cell-decorator"><pre>In [22]:</pre></div><div id="c1450014" class="cell" data-execution_count="22">
@@ -1947,8 +1953,8 @@ only showing top 1 row</code></pre>
 </div>
 </div></div>
 <div id="a9bbacf0" class="cell markdown">
-<section id="encounters" class="level1" data-number="2">
-<h1 data-number="2"><span class="header-section-number">2</span> Encounters</h1>
+<section id="encounters" class="level1" data-number="3">
+<h1 data-number="3"><span class="header-section-number">3</span> Encounters</h1>
 </section>
 </div>
 <div class="cell-container"><div class="cell-decorator"><pre>In [23]:</pre></div><div id="749b0339" class="cell" data-execution_count="23">
@@ -1961,8 +1967,8 @@ only showing top 1 row</code></pre>
 </div>
 </div></div>
 <div id="e471c098" class="cell markdown">
-<section id="procedures" class="level1" data-number="3">
-<h1 data-number="3"><span class="header-section-number">3</span> Procedures</h1>
+<section id="procedures" class="level1" data-number="4">
+<h1 data-number="4"><span class="header-section-number">4</span> Procedures</h1>
 </section>
 </div>
 <div class="cell-container"><div class="cell-decorator"><pre>In [26]:</pre></div><div id="a6c58974" class="cell" data-execution_count="26">
@@ -2123,8 +2129,8 @@ only showing top 1 row</code></pre>
 </div>
 </div></div>
 <div id="d84bcfc0" class="cell markdown">
-<section id="medications" class="level1" data-number="4">
-<h1 data-number="4"><span class="header-section-number">4</span> Medications</h1>
+<section id="medications" class="level1" data-number="5">
+<h1 data-number="5"><span class="header-section-number">5</span> Medications</h1>
 </section>
 </div>
 <div class="cell-container"><div class="cell-decorator"><pre>In [107]:</pre></div><div id="1d4f42eb" class="cell" data-execution_count="107">
@@ -2277,7 +2283,7 @@ only showing top 1 row</code></pre>
 </div>
 </div>
 </div></div>
-<div class="cell-container"><div class="cell-decorator"><pre>In [9]:</pre></div><div id="2860424f" class="cell">
+<div class="cell-container"><div class="cell-decorator"><pre>In [10]:</pre></div><div id="2860424f" class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb64"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb64-1"><a href="#cb64-1" aria-hidden="true" tabindex="-1"></a>meds_df[<span class="st">'med_name'</span>].value_counts().head(<span class="dv">20</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="117">
 <pre><code>med_name
