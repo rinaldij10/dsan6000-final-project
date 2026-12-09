@@ -498,12 +498,12 @@ the test set is only 23 patients, we are able to draw some key
 conclusions. First, both models achieve greater than 60\% accuracy,
 indicating that even with such a small sample size, this case study
 approach proves that a machine learning model is better than random
-chance. Next, we can interpret from the confusion matrix that both
-models are stronger when it comes to positively identifying patients
-without a lung condition, as compared to patients with a lung condition.
-However, this could be due to sample size bias in the test set, as this
-random seed had more of the control group in the test set than the
-average distribution across the entire sample dataset.
+chance. Next, we can interpret from the confusion matrices below that
+both models are stronger when it comes to positively identifying
+patients without a lung condition, as compared to patients with a lung
+condition. However, this could be due to sample size bias in the test
+set, as this random seed had more of the control group in the test set
+than the average distribution across the entire sample dataset.
 
 \begin{figure}[H]
 
@@ -517,7 +517,125 @@ not.}
 
 \end{figure}%
 
+Finally, if we were to select a model from the two, I would choose the
+random forest classifier. There are a few reasons for this. First, our
+feature set is comprised of many different types of data across multiple
+dataframes, that are coalesced into a single training set. For example,
+the NO2 data are completely separate from the FHIR data. It was
+collected differently, and not necessarily for the purposes of training
+a classifier to predict lung conditions in hospital patients. The
+structure of a random forest allows us to minimize that separation, as
+different subsets of the rows and columns will be shown to different
+decision trees within the model.
+
+Moreover, it outperforms the logistic regression classifier in a few key
+metrics. The main one is recall. We want this classifier to properly
+identify patients who actually have a lung condition. In other words, we
+would like to minimize false negatives, as this could lead to health
+complications and potentially heavy financial complications for the
+hospital. If the hospital is falsely diagnosing sick patients, they are
+wasting their resources elsewhere, and not providing care to the
+patients that actually need it. If the most important thing is to get
+the right care to the patients that need it, recall must be the most
+important metric when evaluating a modle. The random forest model also
+outperforms logistic regression in ROC AUC, and just barely in F1 score.
+
+While we cannot immediately put this model into use at a hospital after
+training it on only 100 patients, it does give us hope that this could
+be a viable solution at scale. Even with a very small training and test
+set, both models were more accurate than random chance at properly
+classifying patients as having a lung condition or not. Furthermore, as
+described earlier, our setup using Apache Spark allows for this pipeline
+to easily be repeated, as well as scaled up massively. Both models
+require near identical preprocessing and data cleaning (the logistic
+regression had one additional scaling step for the numeric features),
+and both models took almost the exact same amount of time to train. For
+both, the entire pipeline from loading the data, to cleaning the data,
+to training the model, to evaluating model performance on the test data,
+took between 1-2 minutes. Factoring in standard time to initialize a
+Spark cluster, this process can be scaled and run whenever the hospital
+prefers. The model can be re-trained daily, as new patients and new
+diagnoses are added to the database. Results can be easily stored within
+an S3 bucket for records maintenance. We can also add additional worker
+nodes. For this case study, we only had 3 worker nodes attached to the
+master node, but this amount can easily be scaled as the data sizes
+increase. Everything is wrapped within a ``Pipeline'' function in Spark,
+and it is executed lazily, so any changes or hyperparameter tuning that
+may be needed can be easily implemented within the process.
+
 \subsection{Future Work / Next Steps}\label{future-work-next-steps}
+
+There is a lot more that ought to be done in the future to get this from
+a case study to a working solution. The first is obviously to get more
+data. This includes both the FHIR data and the NO2 data. This is
+currently the single biggest limitation in the way of us being even more
+confident in the results of our case study. With only 100 patients to
+train and test our models on, we cannot be highly confident looking at
+the results of our confusion matrix. It is useful to say that the random
+forest correctly classifies 50\% of the patients who actually have a
+lung condition and 67\% of the patients who do not, but this observation
+is minimized when one observes that there are fewer than 25 patients in
+the test set.
+
+Therefore, a large corpus of data must be acquired. This can either be
+synthetically generated, anonymized medical data like the dataset we had
+at our disposal, or a real dataset used by a hospital, but kept
+internally within the hospital. To use the current setup, the files
+would have to be pushed to an S3 bucket using the FHIR data standard. If
+the hospital wants to have data constantly flow, they will need to
+determine a cutoff if they want the model to be retrained (e.g.~daily).
+Moreover, the data we currently have are outdated. For example, we use
+the 2021 NO2 readings with our 100 patients. This is a problem, because
+at least 1 of the 100 patients was listed as deceased before then (one
+patient died in December 2015). Therefore, those NO2 readings should not
+apply at all to that patient or any other similar patient. This will
+also be something that hospitals will need to take into consideration
+when training future models on larger quantities of patients, some of
+who may also be listed as deceased.
+
+A new study on NO2 must also be conducted. If a hospital not in the Los
+Angeles metropolitan area wants to replicate the results of this case
+study, they will certainly need to gather their own NO2 data. However,
+it is worthwhile for an LA-area hospital to get more updated data, and
+to continue to run the tests as time passes. While 2021 is relatively
+recent, it is not out of the realm of possibility that those NO2 values
+have changed drastically in the years since then. Moreover, the patient
+data will constantly be updating with new patients, and we want those
+records to use the most relevant NO2 readings within the model.
+
+It would also be worthwhile to go through the FHIR tables in greater
+detail to determine if there are any additional features that can be
+extracted and used within the model. There are over 20 tables in the
+data we had available to us in the case study, each in JSON format,
+needing to be parsed. It is almost certain that there are some features
+that we missed while performing this case study, that would improve
+model performance.
+
+Finally, in the event that this was an actual model in production for a
+hospital, more attention would need to be focused towards hyperparameter
+tuning. This is an essential component of training a machine learning
+algorithm. It was largely ignored for this case study for two reasons.
+The first is that the datasets were too small. The second is that we
+wanted to prove that these findings were scalable and generalizable.
+These are not credible reasons for a final version of a model not to
+have hyperparameter tuning in the training process. It is not too
+difficult to implement, and it also does not need to be executed every
+single time the model is being trained (if it is being re-trained daily
+on new patient data).
+
+\subsection{Conclusion}\label{conclusion}
+
+We developed a case study to show that binary classification can be
+performed at scale to predict whether patients have a lung condition or
+not. The goal is to help hospitals maximize their resource allocation
+(i.e.~medicine, labor, etc.) to keep costs down, while not sacrificing
+their ability to properly and effectively diagnose and treat their
+patients. This case study was performed at a small scale, using a coding
+and compute framework that can be easily scaled to handle massive
+quantites of data. Our base-case models performed better than random
+chance, and we are confident the pipeline developed in this case study
+would help hospitals to correctly diagnose their patients, saving them
+money on labor and resource costs.
 
 \subsection{Data and Code
 Availability}\label{data-and-code-availability}
