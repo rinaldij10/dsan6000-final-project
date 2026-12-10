@@ -7,6 +7,8 @@ abstract: |
   We ran a small-scale case study to determine whether hospitals can use binary classification to predict which patients have lung conditions. We set up an Apache Spark pipeline that can be easily scaled to massive quantities of FHIR scale patient data, and combined it with synthetically generated patient data, augmented by nitrogen dioxide readings in the local metropolitan area, and we were able to produce predictions that exceeded that of random chance, while still allowing for this pipeline to be run on a big data scale. 
 date: 2026-12-10
 bibliography: DSAN6000_Project.bib
+nocite: |
+  @*
 title-block-banner: "#041e42"
 title-block-banner-color: "white"
 ---

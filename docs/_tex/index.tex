@@ -94,6 +94,39 @@
 \makeatother
 
 
+% definitions for citeproc citations
+\NewDocumentCommand\citeproctext{}{}
+\NewDocumentCommand\citeproc{mm}{%
+  \begingroup\def\citeproctext{#2}\cite{#1}\endgroup}
+\makeatletter
+ % allow citations to break across lines
+ \let\@cite@ofmt\@firstofone
+ % avoid brackets around text for \cite:
+ \def\@biblabel#1{}
+ \def\@cite#1#2{{#1\if@tempswa , #2\fi}}
+\makeatother
+\newlength{\cslhangindent}
+\setlength{\cslhangindent}{1.5em}
+\newlength{\csllabelwidth}
+\setlength{\csllabelwidth}{3em}
+\newenvironment{CSLReferences}[2] % #1 hanging-indent, #2 entry-spacing
+ {\begin{list}{}{%
+  \setlength{\itemindent}{0pt}
+  \setlength{\leftmargin}{0pt}
+  \setlength{\parsep}{0pt}
+  % turn on hanging indent if param 1 is 1
+  \ifodd #1
+   \setlength{\leftmargin}{\cslhangindent}
+   \setlength{\itemindent}{-1\cslhangindent}
+  \fi
+  % set entry spacing
+  \setlength{\itemsep}{#2\baselineskip}}}
+ {\end{list}}
+\usepackage{calc}
+\newcommand{\CSLBlock}[1]{\hfill\break\parbox[t]{\linewidth}{\strut\ignorespaces#1\strut}}
+\newcommand{\CSLLeftMargin}[1]{\parbox[t]{\csllabelwidth}{\strut#1\strut}}
+\newcommand{\CSLRightInline}[1]{\parbox[t]{\linewidth - \csllabelwidth}{\strut#1\strut}}
+\newcommand{\CSLIndent}[1]{\hspace{\cslhangindent}#1}
 
 
 
@@ -648,6 +681,34 @@ repository}
 \addcontentsline{toc}{subsection}{References}
 
 \protect\phantomsection\label{refs}
+\begin{CSLReferences}{1}{1}
+\bibitem[\citeproctext]{ref-atsdr_nitrogen_oxides}
+Agency for Toxic Substances and Disease Registry. 2014. {``Medical
+Management Guidelines for Nitrogen Oxides.''} Centers for Disease
+Control; Prevention, October 21.
+\url{https://wwwn.cdc.gov/tsp/mmg/mmgdetails.aspx?mmgid=394&toxid=69}.
+
+\bibitem[\citeproctext]{ref-apache_spark_mllib}
+Apache Spark. 2026. {``{MLLib (DataFrame-Based)}.''}
+\url{https://spark.apache.org/docs/latest/api/python/reference/pyspark.ml.html}.
+
+\bibitem[\citeproctext]{ref-cms_nhe_fact_sheet}
+Centers for Medicare and Medicaid Services. 2026. {``{NHE Fact
+Sheet}.''} June 24.
+\url{https://www.cms.gov/data-research/statistics-trends-and-reports/national-health-expenditure-data/nhe-fact-sheet}.
+
+\bibitem[\citeproctext]{ref-newman_toker_diagnostic_safety}
+Newman-Toker, David E., Kathryn M. McDonald, and David O. Meltzer. 2013.
+{``How Much Diagnostic Safety Can We Afford, and How Should We Decide? A
+Health Economics Perspective.''} \emph{BMJ Quality and Safety} 22:
+ii11--20. \url{https://pmc.ncbi.nlm.nih.gov/articles/PMC3786645/}.
+
+\bibitem[\citeproctext]{ref-epa_basic_information_no2}
+U.S. Environmental Protection Agency. 2023. {``{Basic Information about
+NO2}.''} U.S. Environmental Protection Agency, July 25.
+\url{https://www.epa.gov/no2-pollution/basic-information-about-no2}.
+
+\end{CSLReferences}
 
 
 
